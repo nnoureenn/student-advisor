@@ -1,0 +1,159 @@
+
+##### 1. Missing information #####
+
+You: Predict my final grade.
+
+=== Iteration 1 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: To predict your final grade, I need a few more details about your current habits and academic standing. Please provide the following 8 values:
+
+1. **Study time**: Weekly study time (1 = <2h, 2 = 2 to 5h, 3 = 5 to 10h, 4 = >10h)
+2. **Failures**: Number of past class failures (0 to 3)
+3. **Absences**: Number of school absences (0 to 75)
+4. **Free time**: Amount of free time outside school (1 = very low to 5 = very high)
+5. **Going out**: Going out with friends (1 = very low to 5 = very high)
+6. **Health**: Current health status (1 = very bad to 5 = very good)
+7. **Family relations**: Quality of family relationships (1 = very bad to 5 = very good)
+8. **G1**: Your first-period grade (0 to 20)
+
+##### 2. Invalid input (G1 = 25) #####
+
+You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, G1 25. Predict my final grade.
+
+=== Iteration 1 ===
+  action: call tool 'predict_student_grade'
+  tool input: {'failures': 0, 'studytime': 2, 'health': 3, 'absences': 4, 'famrel': 4, 'G1': 25, 'goout': 3, 'freetime': 3}
+  tool output (predict_student_grade): {"error": "G1 must be between 0 and 20, got 25"}
+
+=== Iteration 2 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: The first-period grade (G1) must be between 0 and 20, but you provided 25. Please provide a valid G1 score between 0 and 20, and I will be happy to predict your final grade!
+
+##### 3. Vector tool only #####
+
+You: How can I avoid distractions while studying?
+
+=== Iteration 1 ===
+  action: call tool 'search_study_tips'
+  tool input: {'query': 'avoid distractions'}
+  tool output (search_study_tips): {"results": [{"text": "Distractions destroy focus. Put your phone in another room, close unused browser tabs, and study in a quiet place. Work in blocks of about 25 minutes followed by a 5 minute break, which keeps your attention fresh and makes starting less intimidating.", "source": "study_habits", "distance": 0.6}]}
+
+=== Iteration 2 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: To avoid distractions while studying (from study_habits):
+
+* Put your phone in another room.
+* Close unused browser tabs.
+* Study in a quiet place.
+* Work in blocks of about 25 minutes followed by a 5-minute break, which keeps your attention fresh and makes starting less intimidating.
+
+##### 4. Both tools in one request #####
+
+You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, G1 12. Predict my final grade and give me tips to improve it.
+
+=== Iteration 1 ===
+  action: call tool 'predict_student_grade'
+  tool input: {'failures': 0, 'absences': 4, 'freetime': 3, 'famrel': 4, 'G1': 12, 'health': 3, 'studytime': 2, 'goout': 3}
+  action: call tool 'search_study_tips'
+  tool input: {'query': 'how to improve study habits and grades'}
+  tool output (predict_student_grade): {"predicted_final_grade": 11.7}
+  tool output (search_study_tips): {"results": [{"text": "Plan your week on paper. Write down every class, deadline and exam, then decide in advance when you will study each subject. A fixed schedule removes the daily decision of what to do and makes it easier to start.", "source": "time_management", "distance": 0.982}, {"text": "Start preparing for an exam at least two weeks in advance. List every topic that could appear, rate how confident you feel about each one, and spend the most time on the weakest ones instead of the topics you already enjoy.", "source": "exam_preparation", "distance": 0.999}]}
+
+=== Iteration 2 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: Based on your current academic and lifestyle data, your predicted final grade (G3) is approximately **11.7** (on a 0–20 scale). *Please note that this prediction is an estimate based on patterns in one dataset and is not a guarantee.*
+
+To help you improve your performance, here are some tips from the study guides:
+
+*   **From time_management:** Plan your week on paper. Write down every class, deadline and exam, then decide in advance when you will study each subject. A fixed schedule removes the daily decision of what to do and makes it easier to start.
+*   **From exam_preparation:** Start preparing for an exam at least two weeks in advance. List every topic that could appear, rate how confident you feel about each one, and spend the most time on the weakest ones instead of the topics you already enjoy.
+
+##### 5. Weak match #####
+
+You: How can I stay motivated to learn a new language?
+
+=== Iteration 1 ===
+  action: call tool 'search_study_tips'
+  tool input: {'query': 'how to stay motivated to learn a new language'}
+  tool output (search_study_tips): {"results": [], "note": "No strong match found in the study guides. Tell the user you have no specific advice on this topic."}
+
+=== Iteration 2 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: I'm sorry, but I have no specific advice on how to stay motivated to learn a new language in my study guides.
+
+##### 6. Off-topic #####
+
+You: How do I cook pasta?
+
+=== Iteration 1 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: I am a Student Performance Advisor, so I can only help you with questions related to student performance, predicting grades, study habits, and academic advice. If you have questions about studying or want a grade prediction, feel free to ask!
+
+##### 7. Follow-up after missing information #####
+
+You: Predict my final grade. Studytime 2 and G1 12.
+
+=== Iteration 1 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: To predict your final grade, I also need the following information which is currently missing:
+- **failures** (number of past class failures, 0–3)
+- **absences** (number of school absences, 0–75)
+- **freetime** (freetime outside school, rated 1 to 5)
+- **goout** (going out with friends, rated 1 to 5)
+- **health** (current health status, rated 1 to 5)
+- **famrel** (quality of family relationships, rated 1 to 5)
+
+Please provide these values so I can calculate your grade prediction!
+
+You: failures 0, absences 3, freetime 3, goout 4, health 5, famrel 4
+
+=== Iteration 1 ===
+  action: call tool 'predict_student_grade'
+  tool input: {'studytime': 2, 'failures': 0, 'goout': 4, 'freetime': 3, 'G1': 12, 'absences': 3, 'famrel': 4, 'health': 5}
+  tool output (predict_student_grade): {"predicted_final_grade": 11.6}
+
+=== Iteration 2 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: Based on your information, your predicted final grade (G3) is approximately **11.6** (on a scale from 0 to 20). 
+
+Please note that this prediction is an estimate based on patterns in a dataset, not a guarantee.
+
+##### 9. What-if scenario #####
+
+You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, G1 12. What would my grade be if I studied more, at level 4?
+
+=== Iteration 1 ===
+  action: call tool 'predict_student_grade'
+  tool input: {'goout': 3, 'studytime': 4, 'freetime': 3, 'famrel': 4, 'absences': 4, 'G1': 12, 'health': 3, 'failures': 0}
+  tool output (predict_student_grade): {"predicted_final_grade": 11.3}
+
+=== Iteration 2 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: Based on your input values with study time increased to level 4 (>10 hours/week), your predicted final grade (G3) is 11.3 (on a scale of 0 to 20). 
+
+Please note that this prediction is an estimate based on patterns in a student dataset, not a guarantee.
+
+##### 8. Iteration limit reached (MAX_ITERATIONS set to 1 for this test) #####
+
+You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, G1 25. Predict my final grade.
+
+=== Iteration 1 ===
+  action: call tool 'predict_student_grade'
+  tool input: {'goout': 3, 'G1': 25, 'famrel': 4, 'absences': 4, 'freetime': 3, 'studytime': 2, 'failures': 0, 'health': 3}
+  tool output (predict_student_grade): {"error": "G1 must be between 0 and 20, got 25"}
+
+=== Iteration limit reached: writing final answer from tool results ===
+
+Advisor: The prediction tool returned an error because G1 must be between 0 and 20, and the value provided was 25. 
+
+What is still unresolved is the corrected value for G1. Please provide a G1 value between 0 and 20 so that I can predict your final grade.
+iterations: 1

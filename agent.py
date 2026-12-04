@@ -6,6 +6,7 @@ from ml_tool.tool import predict_student_grade
 from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import ToolNode
 from langchain_core.messages import HumanMessage, SystemMessage
+from vector_tool.tool import search_study_tips
 
 MAX_ITERATIONS = 5
 
@@ -15,7 +16,12 @@ Rules:
   If any are missing, ASK the user for them in plain text. Do NOT call the tool and do NOT guess or invent values.
 - If the tool returns an error, explain it to the user and ask for a corrected value.
 - Base your answers only on tool results. Never invent grades or sources.
-- Predictions are estimates from patterns in one dataset, not guarantees."""
+- Predictions are estimates from patterns in one dataset, not guarantees.
+- For advice on study methods, habits or improving performance, use search_study_tips and base the advice only on the passages it returns.
+- If the user gives student values and asks how to improve, you may use both tools: predict first, then search for advice.
+- When giving advice, use only the ideas and wording found in the retrieved passages. Do not add named techniques, statistics or claims that are not in them, and do not call the advice "evidence-based".
+- When you use advice from search_study_tips, mention the source name (for example "from exam_preparation").
+- If search_study_tips returns a "note" saying no strong match was found, do not present the retrieved passages as advice. Say you have no specific advice on that topic. If the user also asked for a grade prediction, still report the prediction."""
 
 load_dotenv()
 
@@ -26,7 +32,7 @@ class AgentState(TypedDict):
 
 
 llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
-tools = [predict_student_grade]
+tools = [predict_student_grade, search_study_tips]
 llm_with_tools = llm.bind_tools(tools)
 
 
@@ -34,9 +40,20 @@ llm_with_tools = llm.bind_tools(tools)
 
 def llm_node(state: AgentState):
     response = llm_with_tools.invoke([SystemMessage(content=SYSTEM_PROMPT)] + state["messages"])
-    return {"messages": [response], "iterations": state["iterations"] + 1}
+    iteration = state["iterations"] + 1
+
+    print(f"\n=== Iteration {iteration} ===")
+    if response.tool_calls:
+        for call in response.tool_calls:
+            print(f"  action: call tool '{call['name']}'")
+            print(f"  tool input: {call['args']}")
+    else:
+        print("  action: reply to the user (final answer, or asking for missing information)")
+
+    return {"messages": [response], "iterations": iteration}
 
 def final_node(state: AgentState):
+    print("\n=== Iteration limit reached: writing final answer from tool results ===")
     instruction = HumanMessage(content=(
         "You have run out of steps. Using ONLY the tool results above, write a final answer "
         "that says what you found and what is still unresolved. Do not invent values."
@@ -59,10 +76,20 @@ def should_continue(state: AgentState):
 def after_tools(state: AgentState):
     return "final" if state["iterations"] >= MAX_ITERATIONS else "llm"
 
+tool_node = ToolNode(tools)                  
+
+
+def logged_tools_node(state: AgentState):     
+    result = tool_node.invoke(state)
+    for message in result["messages"]:
+        print(f"  tool output ({message.name}): {message.content}")
+    return result
+
+
 
 graph = StateGraph(AgentState)
 graph.add_node("llm", llm_node)
-graph.add_node("tools", ToolNode(tools))
+graph.add_node("tools", logged_tools_node)
 graph.add_node("final", final_node)
 graph.set_entry_point("llm")
 graph.add_conditional_edges("llm", should_continue, {"tools": "tools", END: END})
@@ -71,8 +98,7 @@ graph.add_edge("final", END)
 app = graph.compile()
 
 if __name__ == "__main__":
-    question = ("Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, "
-                "and G1 is 25. Predict my final grade.")
+    question = ("Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, G1 12. Predict my final grade and give me tips to improve it.")
     result = app.invoke({"messages": [("user", question)], "iterations": 0})
 
     for message in result["messages"]:
