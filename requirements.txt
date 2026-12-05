@@ -116,3 +116,4 @@ yarl==1.25.1
 zstandard==0.25.0
 neo4j>=5.8
 pytest
+streamlit== 1.68.0

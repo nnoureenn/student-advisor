@@ -32,6 +32,8 @@ The tool only returns passages with a distance of 1.0 or less (smaller means mor
 Run the agent as a chat:
 - python cli.py: type questions, and type quit to exit. The conversation is remembered between messages. The iteration limit (5) applies to each message. Every iteration prints its number, the selected action, the tool input and the tool output.
 
+- streamlit run gui.py: opens the same agent as a chat window in the browser (localhost:8501). Each answer has an "Agent steps" box that shows the tools called, their results and the number of iterations used.
+
 Run the tests (these call Gemini, so a valid .env is needed):
 - python run_tests.py: runs 12 scripted cases (missing information, invalid input, tools alone and together, weak match, off-topic, follow-up, what-if, graph questions) and saves the full log to test_logs.txt. It overwrites the file on every run.
 - python run_limit_test.py: lowers the iteration limit to 1 for this run only, to show the "iteration limit reached" path, and saves the log to test_logs_limit.txt
