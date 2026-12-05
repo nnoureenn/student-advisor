@@ -6,7 +6,7 @@ LangGraph agent with an ML regression tool, a ChromaDB tool and a Neo4j tool.
 1. python -m venv venv
 2. Activate it: .\venv\Scripts\Activate.ps1
 3. pip install -r requirements.txt
-4. Copy .env.example to .env and put your own Google API key in it
+4. Copy .env.example to .env and put in your own Google API key and Neo4j credentials
 
 Run all commands from the top folder, because file paths are relative.
 
@@ -14,7 +14,7 @@ Run all commands from the top folder, because file paths are relative.
 - python train.py: trains the model and saves ml_tool/model.joblib and ml_tool/features.joblib
 - python ml_tool/predict.py: quick test of the prediction function
 - python test_tool.py: tests the LangGraph tool, including an invalid value
-- python agent.py: runs one built-in test question through the agent (ML and ChromaDB tools)
+- python agent.py: runs one built-in test question through the agent (all three tools are connected)
 
 Dataset: UCI Student Performance (data/student-mat.csv). Target: final grade G3 (0 to 20).
 
@@ -33,5 +33,24 @@ Run the agent as a chat:
 - python cli.py: type questions, and type quit to exit. The conversation is remembered between messages. The iteration limit (5) applies to each message. Every iteration prints its number, the selected action, the tool input and the tool output.
 
 Run the tests (these call Gemini, so a valid .env is needed):
-- python run_tests.py: runs 9 scripted cases (missing information, invalid input, each tool alone, both tools together, weak match, off-topic, follow-up, what-if) and saves the full log to test_logs.txt. It overwrites the file on every run.
+- python run_tests.py: runs 11 scripted cases (missing information, invalid input, tools alone and together, weak match, off-topic, follow-up, what-if, graph questions) and saves the full log to test_logs.txt. It overwrites the file on every run.
 - python run_limit_test.py: lowers the iteration limit to 1 for this run only, to show the "iteration limit reached" path, and saves the log to test_logs_limit.txt
+
+
+## Neo4j tool and architecture (Pair C)
+
+Create a Neo4j Aura instance at https://console.neo4j.io, download its credentials file and copy the
+values into .env. Add NEO4J_DATABASE too if the file lists one.
+
+- python -m graph_tool.setup_neo4j: loads the math course graph (safe to run twice)
+- python -m graph_tool.smoke_test: checks the real queries; expect "All graph queries passed."
+- python -m pytest tests -q: logic tests with a fake database, no server needed
+
+Graph model:
+
+    (Course)-[:HAS_SUBJECT]->(Subject)-[:HAS_TOPIC]->(Topic)
+    (Topic)-[:REQUIRES]->(Topic)
+    (Resource)-[:TEACHES]->(Topic)
+
+The tool (graph_tool/tool.py) returns {"error": ...} instead of crashing when the input is bad or
+Neo4j is unreachable. Architecture diagram: docs/architecture.png (source: docs/architecture.mmd).

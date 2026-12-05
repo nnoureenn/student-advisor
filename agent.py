@@ -7,11 +7,13 @@ from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import ToolNode
 from langchain_core.messages import HumanMessage, SystemMessage
 from vector_tool.tool import search_study_tips
+from graph_tool.tool import query_knowledge_graph
 
 MAX_ITERATIONS = 5
 
 SYSTEM_PROMPT = """You are a Student Performance Advisor.
 Rules:
+- The 8 values below are needed ONLY for grade predictions. Do not ask for them for other questions.
 - To predict a final grade you need ALL 8 values: studytime, failures, absences, freetime, goout, health, famrel, G1.
   If any are missing, ASK the user for them in plain text. Do NOT call the tool and do NOT guess or invent values.
 - If the tool returns an error, explain it to the user and ask for a corrected value.
@@ -21,7 +23,10 @@ Rules:
 - If the user gives student values and asks how to improve, you may use both tools: predict first, then search for advice.
 - When giving advice, use only the ideas and wording found in the retrieved passages. Do not add named techniques, statistics or claims that are not in them, and do not call the advice "evidence-based".
 - When you use advice from search_study_tips, mention the source name (for example "from exam_preparation").
-- If search_study_tips returns a "note" saying no strong match was found, do not present the retrieved passages as advice. Say you have no specific advice on that topic. If the user also asked for a grade prediction, still report the prediction."""
+- If search_study_tips returns a "note" saying no strong match was found, do not present the retrieved passages as advice. Say you have no specific advice on that topic. If the user also asked for a grade prediction, still report the prediction.
+- For math topics, prerequisites, study order or learning resources, use query_knowledge_graph. Name only the topics, resource titles and links it returns.
+- If query_knowledge_graph says a topic was not found, tell the user and offer the available topics. Do not substitute a different topic silently.
+- If any tool returns an error, answer with what the other tools found and say what could not be checked."""
 
 load_dotenv()
 
@@ -32,7 +37,7 @@ class AgentState(TypedDict):
 
 
 llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
-tools = [predict_student_grade, search_study_tips]
+tools = [predict_student_grade, search_study_tips, query_knowledge_graph]
 llm_with_tools = llm.bind_tools(tools)
 
 
