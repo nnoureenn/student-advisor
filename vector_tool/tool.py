@@ -13,6 +13,7 @@ def search_study_tips(query: str) -> dict:
     - Search for ONE specific topic per call (for example "exam anxiety" or "avoiding distractions"), not a broad request like "how to improve grades".
     - Input: query, a natural-language question or topic, for example "how to avoid distractions".
     - Returns the most relevant passages with their source and a distance score (smaller means more relevant).
+    - Write the query about the study method or the situation (for example "how to practice solving problems"), not about the school subject. Do not put subject names like Trigonometry in the query.
     """
     if not query or not query.strip():
         return {"error": "query must not be empty"}

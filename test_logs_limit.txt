@@ -4,12 +4,12 @@ You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 
 
 === Iteration 1 ===
   action: call tool 'predict_student_grade'
-  tool input: {'goout': 3, 'G1': 25, 'famrel': 4, 'absences': 4, 'freetime': 3, 'studytime': 2, 'failures': 0, 'health': 3}
+  tool input: {'G1': 25, 'goout': 3, 'freetime': 3, 'failures': 0, 'studytime': 2, 'health': 3, 'famrel': 4, 'absences': 4}
   tool output (predict_student_grade): {"error": "G1 must be between 0 and 20, got 25"}
 
 === Iteration limit reached: writing final answer from tool results ===
 
-Advisor: The prediction tool returned an error because G1 must be between 0 and 20, and the value provided was 25. 
+Advisor: The grade prediction failed because the G1 value provided (25) was out of the valid range, as G1 must be between 0 and 20. 
 
-What is still unresolved is the corrected value for G1. Please provide a G1 value between 0 and 20 so that I can predict your final grade.
+Please provide a corrected G1 value between 0 and 20 (along with your studytime, failures, absences, freetime, goout, health, and famrel if needed) so I can try the prediction again.
 iterations: 1

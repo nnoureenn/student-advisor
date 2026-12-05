@@ -1,0 +1,5 @@
+When you are stuck on a hard topic, go back to the last step you fully understood and rebuild from there. Most difficulties come from a missing earlier idea, not from the topic itself. Write down exactly where your understanding stops, then study that gap first.
+
+Learn math by solving problems, not by rereading solutions. After you see a worked example, close it and try a similar problem yourself. Start with easy problems and increase the difficulty, and keep going until you can solve a new problem without looking.
+
+Keep a record of your mistakes. For every wrong answer, write what you did, what the correct step is, and why it works. Review the list before the next practice session, because repeated mistakes show you which idea you have not understood yet.

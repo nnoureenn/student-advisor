@@ -6,16 +6,18 @@ You: Predict my final grade.
 === Iteration 1 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: To predict your final grade, I need 8 pieces of information about your academic and lifestyle habits. Please provide:
+Advisor: To predict your final grade, I need some information about your study habits and current performance. Please provide the following 8 values:
 
-1. **Study time**: weekly study time (1: <2h, 2: 2–5h, 3: 5–10h, or 4: >10h)
-2. **Failures**: number of past class failures (0–3)
-3. **Absences**: number of school absences (0–75)
-4. **Free time**: amount of free time after school (1: very low to 5: very high)
-5. **Go out**: going out with friends (1: very low to 5: very high)
-6. **Health**: current health status (1: very bad to 5: very good)
-7. **Family relationship**: quality of family relationships (1: very bad to 5: very good)
-8. **First-period grade (G1)**: your grade for the first period (0–20)
+1. **studytime**: Weekly study time (1: <2h, 2: 2–5h, 3: 5–10h, 4: >10h)
+2. **failures**: Number of past class failures (0–3)
+3. **absences**: Number of school absences (0–75)
+4. **freetime**: Free time after school (1: very low to 5: very high)
+5. **goout**: Going out with friends (1: very low to 5: very high)
+6. **health**: Current health status (1: very bad to 5: very good)
+7. **famrel**: Quality of family relationships (1: very bad to 5: very good)
+8. **G1**: Your first-period grade (0–20)
+
+Once you share these, I can run the prediction for you!
 
 ##### 2. Invalid input (G1 = 25) #####
 
@@ -23,15 +25,13 @@ You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 
 
 === Iteration 1 ===
   action: call tool 'predict_student_grade'
-  tool input: {'G1': 25, 'famrel': 4, 'failures': 0, 'freetime': 3, 'goout': 3, 'health': 3, 'studytime': 2, 'absences': 4}
+  tool input: {'health': 3, 'failures': 0, 'goout': 3, 'absences': 4, 'famrel': 4, 'G1': 25, 'studytime': 2, 'freetime': 3}
   tool output (predict_student_grade): {"error": "G1 must be between 0 and 20, got 25"}
 
 === Iteration 2 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: The prediction could not be completed because the first-period grade (G1) you provided is 25, but the valid grading scale is 0 to 20. 
-
-Could you please provide a valid G1 grade between 0 and 20 along with your studytime (2), failures (0), absences (4), freetime (3), goout (3), health (3), and famrel (4)?
+Advisor: The prediction tool returned an error because the first-period grade (G1) must be between 0 and 20, but you provided 25. Please provide a corrected G1 score between 0 and 20, and I will predict your final grade.
 
 ##### 3. Vector tool only #####
 
@@ -39,13 +39,18 @@ You: How can I avoid distractions while studying?
 
 === Iteration 1 ===
   action: call tool 'search_study_tips'
-  tool input: {'query': 'avoiding distractions'}
-  tool output (search_study_tips): {"error": "Search failed: The read operation timed out in query."}
+  tool input: {'query': 'how to avoid distractions'}
+  tool output (search_study_tips): {"results": [{"text": "Distractions destroy focus. Put your phone in another room, close unused browser tabs, and study in a quiet place. Work in blocks of about 25 minutes followed by a 5 minute break, which keeps your attention fresh and makes starting less intimidating.", "source": "study_habits", "distance": 0.548}]}
 
 === Iteration 2 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: I'm sorry, but I encountered a timeout while searching for tips on how to avoid distractions. Could you please try asking again?
+Advisor: To avoid distractions, you can follow these tips from `study_habits`:
+
+* Put your phone in another room.
+* Close unused browser tabs.
+* Study in a quiet place.
+* Work in blocks of about 25 minutes followed by a 5-minute break, which keeps your attention fresh and makes starting less intimidating.
 
 ##### 4. Both tools in one request #####
 
@@ -53,20 +58,18 @@ You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 
 
 === Iteration 1 ===
   action: call tool 'predict_student_grade'
-  tool input: {'G1': 12, 'famrel': 4, 'studytime': 2, 'goout': 3, 'freetime': 3, 'failures': 0, 'absences': 4, 'health': 3}
+  tool input: {'goout': 3, 'absences': 4, 'G1': 12, 'health': 3, 'failures': 0, 'freetime': 3, 'famrel': 4, 'studytime': 2}
   action: call tool 'search_study_tips'
-  tool input: {'query': 'improve grade study tips habits'}
+  tool input: {'query': 'how to improve grades study habits'}
   tool output (predict_student_grade): {"predicted_final_grade": 11.7}
-  tool output (search_study_tips): {"error": "Search failed: The read operation timed out in query."}
+  tool output (search_study_tips): {"results": [], "note": "No strong match found in the study guides. Tell the user you have no specific advice on this topic."}
 
 === Iteration 2 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: Based on your current academic and lifestyle data (study time rating: 2, 0 past failures, 4 absences, free time: 3, going out: 3, health: 3, family relationship: 4, and a first-period grade of 12), your predicted final grade is **11.7** out of 20. 
+Advisor: Based on your academic and lifestyle data, your predicted final grade is **11.7** (on a scale from 0 to 20). Please note that this is an estimate based on patterns in a dataset and is not a guarantee.
 
-*Please note: This prediction is an estimate based on patterns in a historical dataset, not a guarantee.*
-
-Regarding tips to improve your grade, I encountered a temporary connection issue while searching the study guide, so I am unable to provide specific study strategy recommendations at this moment. You can try asking again in a moment!
+Regarding tips to improve your grade, I have no specific advice on this topic in my study guides.
 
 ##### 5. Weak match #####
 
@@ -74,7 +77,7 @@ You: How can I stay motivated to learn a new language?
 
 === Iteration 1 ===
   action: call tool 'search_study_tips'
-  tool input: {'query': 'stay motivated to learn a new language'}
+  tool input: {'query': 'how to stay motivated'}
   tool output (search_study_tips): {"results": [], "note": "No strong match found in the study guides. Tell the user you have no specific advice on this topic."}
 
 === Iteration 2 ===
@@ -89,7 +92,9 @@ You: How do I cook pasta?
 === Iteration 1 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: I can help you with student performance predictions, study tips, and math course topics and resources. I don't have information on cooking pasta. Let me know if you need help with your studies!
+Advisor: I am a Student Performance Advisor, so I can only help you with academic topics, study methods, learning strategies, course prerequisites, and grade predictions. 
+
+If you have questions about how to study, need advice on exam preparation, want to check math course topics, or would like a final grade prediction, please let me know!
 
 ##### 7. Follow-up after missing information #####
 
@@ -98,30 +103,30 @@ You: Predict my final grade. Studytime 2 and G1 12.
 === Iteration 1 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: To predict your final grade, I also need the following information:
-- Number of past class failures (0-3)
-- Number of school absences (0-75)
-- Ratings (from 1, very low, to 5, very high) for:
-  - Freetime
-  - Going out (`goout`)
-  - Health status
-  - Family relationship quality (`famrel`)
+Advisor: To predict your final grade, I need all 8 required values. You provided `studytime` (2) and `G1` (12), but I am still missing the following values:
 
-Please provide these values so I can calculate your grade prediction.
+- **failures**: number of past class failures (0-3)
+- **absences**: number of school absences (0-75)
+- **freetime**: free time after school (1-5)
+- **goout**: going out with friends (1-5)
+- **health**: current health status (1-5)
+- **famrel**: quality of family relationships (1-5)
+
+Please provide these remaining values so I can run the prediction for you!
 
 You: failures 0, absences 3, freetime 3, goout 4, health 5, famrel 4
 
 === Iteration 1 ===
   action: call tool 'predict_student_grade'
-  tool input: {'famrel': 4, 'goout': 4, 'G1': 12, 'failures': 0, 'studytime': 2, 'absences': 3, 'freetime': 3, 'health': 5}
+  tool input: {'studytime': 2, 'freetime': 3, 'famrel': 4, 'failures': 0, 'G1': 12, 'goout': 4, 'absences': 3, 'health': 5}
   tool output (predict_student_grade): {"predicted_final_grade": 11.6}
 
 === Iteration 2 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: Based on the data you provided, your predicted final grade (G3) is approximately **11.6** (on a 0-20 scale).
+Advisor: Based on your academic and lifestyle data, your predicted final grade (G3) is **11.6** (on a 0–20 scale). 
 
-*Please note: This prediction is an estimate based on patterns from a student dataset, not a guarantee.*
+*Please note that this prediction is an estimate based on patterns in a student dataset, not a guarantee.*
 
 ##### 9. What-if scenario #####
 
@@ -129,22 +134,20 @@ You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 
 
 === Iteration 1 ===
   action: call tool 'predict_student_grade'
-  tool input: {'famrel': 4, 'absences': 4, 'health': 3, 'failures': 0, 'freetime': 3, 'G1': 12, 'goout': 3, 'studytime': 2}
+  tool input: {'studytime': 2, 'absences': 4, 'health': 3, 'goout': 3, 'failures': 0, 'famrel': 4, 'freetime': 3, 'G1': 12}
   action: call tool 'predict_student_grade'
-  tool input: {'famrel': 4, 'health': 3, 'studytime': 4, 'goout': 3, 'absences': 4, 'freetime': 3, 'failures': 0, 'G1': 12}
+  tool input: {'famrel': 4, 'goout': 3, 'studytime': 4, 'freetime': 3, 'failures': 0, 'G1': 12, 'absences': 4, 'health': 3}
   tool output (predict_student_grade): {"predicted_final_grade": 11.7}
   tool output (predict_student_grade): {"predicted_final_grade": 11.3}
 
 === Iteration 2 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: Based on your current data (studytime level 2):
-- **Predicted final grade:** 11.7 out of 20
+Advisor: Based on your current inputs (study time level 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, and G1 grade of 12), your estimated final grade is **11.7**.
 
-If you increased your study time to level 4:
-- **Predicted final grade:** 11.3 out of 20
+If you increase your study time to level 4, the estimated final grade is **11.3**. 
 
-*Please note that these predictions are estimates based on patterns in one dataset, not guarantees.*
+*(Note: These predictions are estimates from patterns in one dataset, not guarantees.)*
 
 ##### 10. Graph tool only #####
 
@@ -153,22 +156,35 @@ You: What should I learn before Probability, and with which resources?
 === Iteration 1 ===
   action: call tool 'query_knowledge_graph'
   tool input: {'name': 'Probability', 'query_type': 'prerequisites'}
-  action: call tool 'query_knowledge_graph'
-  tool input: {'name': 'Probability', 'query_type': 'resources'}
   tool output (query_knowledge_graph): {"found": true, "topic": "Probability", "prerequisites_in_study_order": ["Arithmetic", "Algebraic Expressions", "Counting Principles"]}
-  tool output (query_knowledge_graph): {"found": true, "topic": "Probability", "resources": [{"topic": "Probability", "title": "Khan Academy: Statistics and Probability", "type": "course", "url": "https://www.khanacademy.org/math/statistics-probability"}, {"topic": "Probability", "title": "Seeing Theory", "type": "interactive", "url": "https://seeing-theory.brown.edu"}]}
 
 === Iteration 2 ===
+  action: call tool 'query_knowledge_graph'
+  tool input: {'query_type': 'learning_path', 'name': 'Probability'}
+  tool output (query_knowledge_graph): {"found": true, "topic": "Probability", "learning_path": [{"step": 1, "topic": "Arithmetic", "resources": [{"title": "Khan Academy: Arithmetic", "type": "course", "url": "https://www.khanacademy.org/math/arithmetic"}]}, {"step": 2, "topic": "Algebraic Expressions", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 3, "topic": "Counting Principles", "resources": [{"title": "Khan Academy: Statistics and Probability", "type": "course", "url": "https://www.khanacademy.org/math/statistics-probability"}]}, {"step": 4, "topic": "Probability", "resources": [{"title": "Khan Academy: Statistics and Probability", "type": "course", "url": "https://www.khanacademy.org/math/statistics-probability"}, {"title": "Seeing Theory", "type": "interactive", "url": "https://seeing-theory.brown.edu"}]}]}
+
+=== Iteration 3 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: Before learning Probability, you should study the following prerequisites in this order:
+Advisor: To learn Probability, you should study the following prerequisites in this order:
 1. Arithmetic
 2. Algebraic Expressions
 3. Counting Principles
 
-The recommended learning resources for Probability are:
-- [Khan Academy: Statistics and Probability](https://www.khanacademy.org/math/statistics-probability) (course)
-- [Seeing Theory](https://seeing-theory.brown.edu) (interactive)
+Here is the learning path with the recommended resources for each step:
+
+* **Step 1: Arithmetic**
+  * Resource: [Khan Academy: Arithmetic](https://www.khanacademy.org/math/arithmetic) (course)
+
+* **Step 2: Algebraic Expressions**
+  * Resource: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra) (course)
+
+* **Step 3: Counting Principles**
+  * Resource: [Khan Academy: Statistics and Probability](https://www.khanacademy.org/math/statistics-probability) (course)
+
+* **Step 4: Probability**
+  * Resource: [Khan Academy: Statistics and Probability](https://www.khanacademy.org/math/statistics-probability) (course)
+  * Resource: [Seeing Theory](https://seeing-theory.brown.edu) (interactive)
 
 ##### 11. Topic not in the graph #####
 
@@ -176,17 +192,17 @@ You: What are the prerequisites for Astrology?
 
 === Iteration 1 ===
   action: call tool 'query_knowledge_graph'
-  tool input: {'query_type': 'prerequisites', 'name': 'Astrology'}
+  tool input: {'name': 'Astrology', 'query_type': 'prerequisites'}
   tool output (query_knowledge_graph): {"found": false, "message": "No topic named 'Astrology' in the graph.", "available_topics": ["Algebraic Expressions", "Arithmetic", "Basic Geometry", "Counting Principles", "Descriptive Statistics", "Exponential Functions", "Functions Basics", "Linear Equations", "Linear Functions", "Probability", "Quadratic Equations", "Quadratic Functions", "Trigonometry"]}
 
 === Iteration 2 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: The topic "Astrology" was not found in the course materials. 
+Advisor: The topic 'Astrology' was not found in the course database. 
 
-Here are the available topics you can choose from:
-- Arithmetic
+The available topics are:
 - Algebraic Expressions
+- Arithmetic
 - Basic Geometry
 - Counting Principles
 - Descriptive Statistics
@@ -207,28 +223,74 @@ You: I am weak in Quadratic Functions. In what order should I study, and how sho
   action: call tool 'query_knowledge_graph'
   tool input: {'query_type': 'learning_path', 'name': 'Quadratic Functions'}
   action: call tool 'search_study_tips'
-  tool input: {'query': 'how to prepare for exams'}
+  tool input: {'query': 'prepare for exam'}
   tool output (query_knowledge_graph): {"found": true, "topic": "Quadratic Functions", "learning_path": [{"step": 1, "topic": "Arithmetic", "resources": [{"title": "Khan Academy: Arithmetic", "type": "course", "url": "https://www.khanacademy.org/math/arithmetic"}]}, {"step": 2, "topic": "Algebraic Expressions", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 3, "topic": "Linear Equations", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 4, "topic": "Functions Basics", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 5, "topic": "Linear Functions", "resources": [{"title": "Desmos Graphing Calculator", "type": "interactive", "url": "https://www.desmos.com/calculator"}, {"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 6, "topic": "Quadratic Equations", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 7, "topic": "Quadratic Functions", "resources": [{"title": "Desmos Graphing Calculator", "type": "interactive", "url": "https://www.desmos.com/calculator"}, {"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}]}
-  tool output (search_study_tips): {"results": [{"text": "Start preparing for an exam at least two weeks in advance. List every topic that could appear, rate how confident you feel about each one, and spend the most time on the weakest ones instead of the topics you already enjoy.", "source": "exam_preparation", "distance": 0.543}, {"text": "Sleep is part of studying. The brain stores new memories during sleep, so staying up all night before an exam usually hurts more than it helps. Aim for a full night of sleep before the exam, and do a light review in the morning instead of learning new material.", "source": "study_habits", "distance": 0.853}]}
+  tool output (search_study_tips): {"results": [{"text": "Start preparing for an exam at least two weeks in advance. List every topic that could appear, rate how confident you feel about each one, and spend the most time on the weakest ones instead of the topics you already enjoy.", "source": "exam_preparation", "distance": 0.678}, {"text": "Sleep is part of studying. The brain stores new memories during sleep, so staying up all night before an exam usually hurts more than it helps. Aim for a full night of sleep before the exam, and do a light review in the morning instead of learning new material.", "source": "study_habits", "distance": 0.785}]}
 
 === Iteration 2 ===
   action: reply to the user (final answer, or asking for missing information)
 
-Advisor: ### Recommended Order of Study
+Advisor: Here is the ordered learning path to reach Quadratic Functions:
 
-To reach Quadratic Functions, the suggested learning path is:
+1. **Arithmetic**
+   - Resources: [Khan Academy: Arithmetic](https://www.khanacademy.org/math/arithmetic)
+2. **Algebraic Expressions**
+   - Resources: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+3. **Linear Equations**
+   - Resources: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+4. **Functions Basics**
+   - Resources: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+5. **Linear Functions**
+   - Resources: [Desmos Graphing Calculator](https://www.desmos.com/calculator), [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+6. **Quadratic Equations**
+   - Resources: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+7. **Quadratic Functions**
+   - Resources: [Desmos Graphing Calculator](https://www.desmos.com/calculator), [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
 
-1. **Arithmetic** *(Resource: Khan Academy: Arithmetic)*
-2. **Algebraic Expressions** *(Resource: Khan Academy: Algebra 1)*
-3. **Linear Equations** *(Resource: Khan Academy: Algebra 1)*
-4. **Functions Basics** *(Resource: Khan Academy: Algebra 1)*
-5. **Linear Functions** *(Resources: Desmos Graphing Calculator, Khan Academy: Algebra 1)*
-6. **Quadratic Equations** *(Resources: Desmos Graphing Calculator, Khan Academy: Algebra 1)*
-7. **Quadratic Functions** *(Resources: Desmos Graphing Calculator, Khan Academy: Algebra 1)*
+Here is how to prepare for your exam, based on exam preparation and study habits guidance:
 
----
+- **Start early and target weak areas**: Start preparing for an exam at least two weeks in advance. List every topic that could appear, rate how confident you feel about each one, and spend the most time on the weakest ones instead of the topics you already enjoy (from `exam_preparation`).
+- **Prioritize sleep**: Sleep is part of studying. The brain stores new memories during sleep, so staying up all night before an exam usually hurts more than it helps. Aim for a full night of sleep before the exam, and do a light review in the morning instead of learning new material (from `study_habits`).
 
-### Exam Preparation Advice
+##### 13. All three tools #####
 
-* **From `exam_preparation`:** Start preparing for an exam at least two weeks in advance. List every topic that could appear, rate how confident you feel about each one, and spend the most time on the weakest ones instead of the topics you already enjoy.
-* **From `study_habits`:** Sleep is part of studying. The brain stores new memories during sleep, so staying up all night before an exam usually hurts more than it helps. Aim for a full night of sleep before the exam, and do a light review in the morning instead of learning new material.
+You: Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, G1 12. I'm weak in Quadratic Functions. Predict my grade, tell me the study order, and how to prepare for the exam.
+
+=== Iteration 1 ===
+  action: call tool 'predict_student_grade'
+  tool input: {'goout': 3, 'absences': 4, 'freetime': 3, 'G1': 12, 'famrel': 4, 'health': 3, 'failures': 0, 'studytime': 2}
+  action: call tool 'query_knowledge_graph'
+  tool input: {'query_type': 'learning_path', 'name': 'Quadratic Functions'}
+  action: call tool 'search_study_tips'
+  tool input: {'query': 'how to prepare for the exam'}
+  tool output (predict_student_grade): {"predicted_final_grade": 11.7}
+  tool output (query_knowledge_graph): {"found": true, "topic": "Quadratic Functions", "learning_path": [{"step": 1, "topic": "Arithmetic", "resources": [{"title": "Khan Academy: Arithmetic", "type": "course", "url": "https://www.khanacademy.org/math/arithmetic"}]}, {"step": 2, "topic": "Algebraic Expressions", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 3, "topic": "Linear Equations", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 4, "topic": "Functions Basics", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 5, "topic": "Linear Functions", "resources": [{"title": "Desmos Graphing Calculator", "type": "interactive", "url": "https://www.desmos.com/calculator"}, {"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 6, "topic": "Quadratic Equations", "resources": [{"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}, {"step": 7, "topic": "Quadratic Functions", "resources": [{"title": "Desmos Graphing Calculator", "type": "interactive", "url": "https://www.desmos.com/calculator"}, {"title": "Khan Academy: Algebra 1", "type": "course", "url": "https://www.khanacademy.org/math/algebra"}]}]}
+  tool output (search_study_tips): {"results": [{"text": "Start preparing for an exam at least two weeks in advance. List every topic that could appear, rate how confident you feel about each one, and spend the most time on the weakest ones instead of the topics you already enjoy.", "source": "exam_preparation", "distance": 0.532}, {"text": "Practice with past exam papers under real conditions. Set a timer, work without notes, and then check your answers honestly. This shows you which topics need more work and trains you to manage the time limit.", "source": "exam_preparation", "distance": 0.886}]}
+
+=== Iteration 2 ===
+  action: reply to the user (final answer, or asking for missing information)
+
+Advisor: Based on your data, your predicted final grade (G3) is approximately **11.7 out of 20**. *(Note: This prediction is an estimate based on patterns in a dataset, not a guarantee.)*
+
+### Study Order for Quadratic Functions
+Here is the recommended learning path to reach Quadratic Functions:
+
+1. **Arithmetic**
+   - Resources: [Khan Academy: Arithmetic](https://www.khanacademy.org/math/arithmetic)
+2. **Algebraic Expressions**
+   - Resources: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+3. **Linear Equations**
+   - Resources: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+4. **Functions Basics**
+   - Resources: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+5. **Linear Functions**
+   - Resources: [Desmos Graphing Calculator](https://www.desmos.com/calculator), [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+6. **Quadratic Equations**
+   - Resources: [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+7. **Quadratic Functions**
+   - Resources: [Desmos Graphing Calculator](https://www.desmos.com/calculator), [Khan Academy: Algebra 1](https://www.khanacademy.org/math/algebra)
+
+### How to Prepare for the Exam
+According to `exam_preparation`:
+* Start preparing for an exam at least two weeks in advance. List every topic that could appear, rate how confident you feel about each one, and spend the most time on the weakest ones instead of the topics you already enjoy.
+* Practice with past exam papers under real conditions. Set a timer, work without notes, and then check your answers honestly. This shows you which topics need more work and trains you to manage the time limit.

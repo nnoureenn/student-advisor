@@ -38,6 +38,10 @@ cases = [
     ("12. Several tools", [
         "I am weak in Quadratic Functions. In what order should I study, and how should I "
         "prepare for the exam?"]),
+    ("13. All three tools", [
+        "Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, "
+        "G1 12. I'm weak in Quadratic Functions. Predict my grade, tell me the study order, "
+        "and how to prepare for the exam."]),    
 ]
 
 with open("test_logs.txt", "w", encoding="utf-8") as log_file:

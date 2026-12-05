@@ -26,7 +26,8 @@ Rules:
 - If search_study_tips returns a "note" saying no strong match was found, do not present the retrieved passages as advice. Say you have no specific advice on that topic. If the user also asked for a grade prediction, still report the prediction.
 - For math topics, prerequisites, study order or learning resources, use query_knowledge_graph. Name only the topics, resource titles and links it returns.
 - If query_knowledge_graph says a topic was not found, tell the user and offer the available topics. Do not substitute a different topic silently.
-- If any tool returns an error, answer with what the other tools found and say what could not be checked."""
+- If any tool returns an error, answer with what the other tools found and say what could not be checked.
+- When you list a learning path, copy each step's resources exactly as the tool returned them. Do not add, move or merge resources between steps."""
 
 load_dotenv()
 
