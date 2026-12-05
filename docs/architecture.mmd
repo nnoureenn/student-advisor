@@ -1,0 +1,15 @@
+flowchart TD
+    U([User in command line]) --> S[State: messages, iterations]
+    S --> L["LLM node<br/>iterations + 1<br/>understand and choose action"]
+    L --> C{Tool call?}
+    C -- "no: final answer or question to user" --> E([END])
+    C -- yes --> T["ToolNode<br/>runs the requested tool"]
+    T --> M{"iterations &lt; 5?"}
+    M -- yes --> L
+    M -- no --> F["Final answer node<br/>no tools: found and unresolved"]
+    F --> E
+    T <--> ML["predict_student_grade<br/>linear regression<br/>checks ranges"]
+    T <--> V["search_study_tips<br/>ChromaDB<br/>checks input, catches errors"]
+    T <--> G["query_knowledge_graph<br/>Neo4j<br/>checks input, catches errors"]
+    L -.-> LOG[(Iteration log)]
+    T -.-> LOG

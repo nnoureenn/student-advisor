@@ -32,7 +32,12 @@ cases = [
         "failures 0, absences 3, freetime 3, goout 4, health 5, famrel 4"]),
     ("9. What-if scenario", [
         "Studytime 2, 0 failures, 4 absences, freetime 3, goout 3, health 3, famrel 4, "
-        "G1 12. What would my grade be if I studied more, at level 4?"]),    
+        "G1 12. What would my grade be if I studied more, at level 4?"]),
+    ("10. Graph tool only", ["What should I learn before Probability, and with which resources?"]),
+    ("11. Topic not in the graph", ["What are the prerequisites for Astrology?"]),
+    ("12. Several tools", [
+        "I am weak in Quadratic Functions. In what order should I study, and how should I "
+        "prepare for the exam?"]),
 ]
 
 with open("test_logs.txt", "w", encoding="utf-8") as log_file:
